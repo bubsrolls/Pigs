@@ -163,6 +163,33 @@ details summary{font:600 16px var(--head);min-height:32px;cursor:pointer}
 .rank.r3{background:#F2CDB0;border-color:#C08A5E}
 .rank.r0{background:none;color:var(--muted)}
 .prow2.cur .rank.r4{background:#4A3A35;color:#fff}
+.rb.dbl{position:relative}
+.mx{position:absolute;top:-7px;right:-4px;font:700 11px var(--body);font-style:normal;background:#E0A23A;color:#2B1B17;border-radius:9px;padding:2px 6px;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.rb.dbl:has(.mx){background:#FFE7B3;outline:2px solid #E0A23A}
+.rb.bad.win{border-color:#E0A23A;color:#8A5A00}
+.sooee{align-self:flex-start;height:30px;border-radius:15px;border:1.5px solid var(--pink2);background:var(--pinkbg);color:var(--brandDark);font-weight:600;font-size:12px;padding:0 12px;margin-top:2px}
+.hogon{font-size:12px;background:var(--pinkbg);border:1.5px solid var(--pink2);border-radius:10px;padding:4px 8px;color:#72243E}
+.hogon b{font-family:var(--head);color:var(--brand)}.hogon .link{font-size:12px;min-height:0;padding:0 0 0 4px}
+.hcall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hcall button{min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hcall button small{font-weight:400;font-size:11px;color:var(--muted)}
+.hcall button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.hcall button.on small{color:#D9C8C0}
+.hcall button:disabled{border-style:dashed;opacity:.6}
+.hpos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.hpos button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:12px;font-weight:500}
+.hpos button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hprev{background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.4}
+.hprev .ok{color:#2F6B4F}.hprev .no{color:var(--bad)}
+.hogban{position:fixed;left:50%;top:34%;transform:translateX(-50%);width:min(88vw,400px);z-index:55;background:var(--ink);color:#fff;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;border:3px solid var(--pink2);cursor:pointer;animation:popin .35s cubic-bezier(.2,1.6,.4,1) both}
+.hogban[hidden]{display:none}.hogban.no{border-color:#E2A5A5}
+.hbt{font:700 22px var(--head);color:#F4C0D1}.hogban.no .hbt{color:#F7C1C1}.hbs{font-size:14px}.hbp{font-size:14px;font-weight:600;color:#FFD89A}
+.fx{font:700 11px var(--body)}.fx.up{color:#2F6B4F}.fx.dn{color:var(--bad)}.prow2.cur .fx.up{color:#C0DD97}.prow2.cur .fx.dn{color:#F7C1C1}
+.gv .prow2.cur{padding:10px 14px;min-height:64px}
+.gv .prow2.cur .nm{font-size:19px}.gv .prow2.cur .sc{font-size:30px;font-weight:700}
+.gv .prow2.cur .leadby,.gv .prow2.cur .behind{font-size:15px}.gv .prow2.cur .was,.gv .prow2.cur .fx{font-size:13px}
+.gv .prow2.cur .bar{width:40px}
+.gv .prow2.cur .rank{width:40px;height:40px;border-radius:20px;font-size:17px}
+@media (max-height:720px){.gv .sooee{height:26px;margin-top:0}.gv .prow2.cur{padding:4px 12px;min-height:48px}.gv .prow2.cur .sc{font-size:26px}.gv .prow2.cur .nm{font-size:17px}.gv .prow2.cur .leadby,.gv .prow2.cur .behind{font-size:13px}}
 /* win */
 .win{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding-top:24px}
 .win h1{font-size:38px}
@@ -209,6 +236,7 @@ details summary{font:600 16px var(--head);min-height:32px;cursor:pointer}
 </svg>
 <main class="app" id="app"></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="hogban" class="hogban" role="alert" hidden onclick="A.hideHog()"><div class="hbt" id="hbt"></div><div class="hbs" id="hbs"></div><div class="hbp" id="hbp"></div></div>
 <div id="pigout" class="pigout" role="alert" hidden onclick="A.hidePigOut()">
   <svg class="pigface" viewBox="0 0 200 190" aria-hidden="true">
     <path d="M18 62 L28 6 L72 36 Z" fill="#E87C9A"/><path d="M182 62 L172 6 L128 36 Z" fill="#E87C9A"/>
@@ -227,12 +255,19 @@ details summary{font:600 16px var(--head);min-height:32px;cursor:pointer}
 (function(){
 const KEY='pass-the-pigs-v1';
 const COLORS=[['#F6A9BD','#E87C9A'],['#BFE3CF','#5FA67E'],['#FFD89A','#E0A23A'],['#C9D8FF','#6C8EE0'],['#E5C9F2','#A673C2'],['#FFC6A8','#E07F4C'],['#CFEFF2','#4FAAB3'],['#E8E0D5','#A08D7A']];
-const POS={trotter:['Trotter',5],razorback:['Razorback',5],snouter:['Snouter',10],jowler:['Leaning Jowler',15]};
-const SINGLES=[['Sider',1],['Trotter',5],['Razorback',5],['Snouter',10],['Lean. Jowler',15]];
-const DOUBLES=[['Dbl Trotter',20],['Dbl Razor',20],['Dbl Snouter',40],['Dbl Jowler',60]];
+const POS={trotter:'Trotter',razorback:'Razorback',snouter:'Snouter',jowler:'Leaning Jowler'};
+const SHORT={trotter:'Trotter',razorback:'Razorback',snouter:'Snouter',jowler:'Lean. Jowler'};
+const DSHORT={trotter:'Dbl Trotter',razorback:'Dbl Razor',snouter:'Dbl Snouter',jowler:'Dbl Jowler'};
+const KEYS=['trotter','razorback','snouter','jowler'];
+const RULES={
+  official:{name:'Official rules',one:{trotter:5,razorback:5,snouter:10,jowler:15},dbl:{trotter:20,razorback:20,snouter:40,jowler:60},streak:false,piggyWin:false,hogMin:20},
+  house:{name:'House rules',one:{trotter:5,razorback:3,snouter:10,jowler:15},dbl:{trotter:25,razorback:20,snouter:50,jowler:100},streak:true,piggyWin:true,hogMin:200}
+};
+function R(){ return RULES[S.game&&S.view!=='setup'?(S.game.rules||'official'):(S.rules||'house')]||RULES.house; }
+function nextMult(key){ const g=S.game,r=R(); if(!r.streak||!g)return 1; const pv=g.turn[g.turn.length-1]; if(!pv||!pv[2])return 1; return (pv[2]===key||(pv[3]||1)>=2)?3:2; }
 
 let S=load()||{view:'setup',draft:['',''],target:5000,custom:false,customVal:'',game:null,hist:[]};
-let combo=null, modal=null, back='setup', pt;
+let combo=null, modal=null, back='setup', pt, hog=null, ht;
 
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return v&&v.draft?v:null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -252,49 +287,79 @@ const A={
   back(){ S.view=back||'setup'; render(); window.scrollTo(0,0); },
   addP(){ S.draft.push(''); render(); const ins=document.querySelectorAll('.pin'); ins[ins.length-1].focus(); },
   delP(i){ S.draft.splice(i,1); if(S.draft.length<1)S.draft.push(''); render(); },
+  rules(r){ S.rules=r; render(); },
   target(t){ if(t==='custom'){S.custom=true;} else {S.custom=false;S.target=t;} render(); if(t==='custom'){const c=$('customIn');c&&c.focus();} },
   start(){
     const names=S.draft.map(n=>n.trim()).filter(Boolean);
     if(names.length<2){toast('Add at least 2 players');return}
     let target=S.target;
     if(S.custom){target=parseInt(S.customVal,10); if(!(target>0)){toast('Enter a target score');return} S.target=target;}
-    S.game={players:names.map((n,i)=>({name:n,score:0,out:false,c:i%COLORS.length})),target,cur:0,turn:[],winner:null};
+    S.game={players:names.map((n,i)=>({name:n,score:0,out:false,c:i%COLORS.length})),target,cur:0,turn:[],winner:null,rules:S.rules||'house'};
     S.hist=[]; S.view='game'; render(); window.scrollTo(0,0);
   },
   resume(){ S.view='game'; render(); },
-  roll(label,pts){ snap(); S.game.turn.push([label,pts]); buzz(); render(); },
+  roll(label,pts,pa='side',pb='side'){ snap(); const g=S.game; g.fx=null; g.turn.push([label,pts,null,0]); buzz(); hogResolve(pts,pa,pb); render(); },
+  single(k){ A.roll(POS[k],R().one[k],'side',k); },
+  dbl(k){ const g=S.game,r=R(),m=nextMult(k),pv=g.turn[g.turn.length-1];
+    const streak=pv&&pv[2]?(pv[3]||1)+1:1;
+    snap(); g.fx=null; g.turn.push(['Double '+POS[k]+(m>1?' ×'+m:''),r.dbl[k]*m,k,streak]); buzz(); hogResolve(r.dbl[k]*m,k,k);
+    if(m>1){ toast(m===3&&pv[2]===k?`Same double twice! ×3`:`Back-to-back doubles! ×${m}`); try{navigator.vibrate&&navigator.vibrate([30,30,30,30,60])}catch(e){} }
+    render(); },
   comboOpen(){ combo={a:null,b:null}; renderModal(); },
   comboPick(which,k){ combo[which]=k; renderModal(); },
   comboAdd(){
     if(!combo.a||!combo.b)return;
-    const [na,va]=POS[combo.a],[nb,vb]=POS[combo.b];
-    if(combo.a===combo.b) A.roll('Double '+na,va*4); else A.roll(na+' + '+nb,va+vb);
+    const o=R().one;
+    if(combo.a===combo.b){ const k=combo.a; A.close(); A.dbl(k); return; }
+    A.roll(POS[combo.a]+' + '+POS[combo.b],o[combo.a]+o[combo.b],combo.a,combo.b);
     A.close();
   },
-  close(){ combo=null; modal=null; renderModal(); },
+  close(){ combo=null; modal=null; hog=null; renderModal(); },
+  hogOpen(){ hog={who:null,a:null,b:null}; const el=hogEligible(); if(el.length===1)hog.who=el[0]; renderModal(); },
+  hogPick(f,v){ hog[f]=v; renderModal(); },
+  hogLock(){ if(hog.who===null||!hog.a||!hog.b)return; snap(); S.game.call={who:hog.who,a:hog.a,b:hog.b}; const n=S.game.players[hog.who].name; A.close(); render(); toast(`Sooee! ${n} calls ${callName(S.game.call.a,S.game.call.b)}`); },
+  hogCancel(){ snap(); S.game.call=null; render(); toast('Hog Call cancelled'); },
+  hideHog(){ clearTimeout(ht); $('hogban').hidden=true; },
   bank(){
-    const g=S.game, t=turnTotal(); if(!t)return; snap();
+    const g=S.game, t=turnTotal(); if(!t)return; snap(); g.call=null; g.fx=null;
     const p=g.players[g.cur]; p.score+=t; buzz();
-    if(p.score>=g.target){ g.winner=g.cur; g.turn=[]; render(); return; }
+    if(p.score>=g.target){ g.winner=g.cur; g.winBy=null; g.turn=[]; render(); return; }
     toast(`${p.name} banks ${fmt(t)}`); next();
   },
-  pigout(){ snap(); const g=S.game,p=g.players[g.cur],t=turnTotal(); next();
+  pigout(){ snap(); const g=S.game,p=g.players[g.cur],t=turnTotal(); g.call=null; g.fx=null; next();
     const nx=g.players[g.cur].name;
     $('posub').textContent=(t?`${p.name} drops back to ${fmt(p.score)}`:`${p.name} scores nothing`)+` · ${nx}'s turn`;
     try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
     const o=$('pigout'); o.hidden=false; clearTimeout(pt); pt=setTimeout(A.hidePigOut,2800); },
   hidePigOut(){ clearTimeout(pt); $('pigout').hidden=true; },
-  oinker(){ snap(); const g=S.game,p=g.players[g.cur]; p.score=0; toast(`Oinker! ${p.name} is back to 0`); next(); },
-  piggy(){ snap(); const g=S.game,p=g.players[g.cur]; p.out=true; toast(`Piggyback! ${p.name} is out`);
+  oinker(){ snap(); const g=S.game,p=g.players[g.cur]; g.call=null; g.fx=null; p.score=0; toast(`Oinker! ${p.name} is back to 0`); next(); },
+  piggy(){ snap(); const g=S.game,p=g.players[g.cur]; g.call=null; g.fx=null;
+    if(R().piggyWin){ p.score+=turnTotal(); g.winner=g.cur; g.winBy='piggy'; g.turn=[]; buzz(); render(); return; }
+    p.out=true; toast(`Piggyback! ${p.name} is out`);
     const alive=g.players.map((q,i)=>q.out?-1:i).filter(i=>i>=0);
     if(alive.length===1){ g.winner=alive[0]; g.turn=[]; render(); return; } next(); },
   undo(){ if(!S.hist.length)return; S.game=JSON.parse(S.hist.pop()); render(); toast('Undone'); },
   newGame(){ modal='new'; renderModal(); },
   confirmNew(){ S.draft=S.game?S.game.players.map(p=>p.name):S.draft; S.game=null; S.hist=[]; S.view='setup'; A.close(); render(); },
-  rematch(){ const g=S.game; g.players.forEach(p=>{p.score=0;p.out=false}); g.winner=null; g.turn=[]; g.cur=0; S.hist=[]; render(); window.scrollTo(0,0); }
+  rematch(){ const g=S.game; g.players.forEach(p=>{p.score=0;p.out=false}); g.winner=null; g.winBy=null; g.call=null; g.fx=null; g.turn=[]; g.cur=0; S.hist=[]; render(); window.scrollTo(0,0); }
 };
 window.A=A;
 function snap(){ S.hist.push(JSON.stringify(S.game)); if(S.hist.length>200)S.hist.shift(); }
+function hogEligible(){ const g=S.game,min=R().hogMin; return g.players.map((q,i)=>(i!==g.cur&&!q.out&&q.score>=min)?i:-1).filter(i=>i>=0); }
+function callName(a,b){ if(a===b) return a==='side'?'Sider':'Double '+POS[a]; if(a==='side')return POS[b]; if(b==='side')return POS[a]; return POS[a]+' + '+POS[b]; }
+function rollValue(a,b){ const r=R(); if(a==='side'&&b==='side')return 1; if(a===b)return r.dbl[a]*nextMult(a); if(a==='side')return r.one[b]; if(b==='side')return r.one[a]; return r.one[a]+r.one[b]; }
+function hogResolve(pts,pa,pb){
+  const g=S.game,c=g.call; if(!c)return; g.call=null;
+  const right=(c.a===pa&&c.b===pb)||(c.a===pb&&c.b===pa), amt=pts*2, cp=g.players[c.who], rp=g.players[g.cur];
+  if(right){ cp.score+=amt; rp.score=Math.max(0,rp.score-amt); } else { cp.score=Math.max(0,cp.score-amt); rp.score+=amt; }
+  g.fx={}; g.fx[c.who]=right?amt:-amt; g.fx[g.cur]=right?-amt:amt;
+  $('hbt').textContent=right?`${cp.name} called it!`:`Wrong call, ${cp.name}!`;
+  $('hbs').textContent=`Called ${callName(c.a,c.b)} · rolled ${callName(pa,pb)} (${fmt(pts)})`;
+  $('hbp').textContent=right?`${cp.name} +${fmt(amt)} · ${rp.name} −${fmt(amt)}`:`${cp.name} −${fmt(amt)} · ${rp.name} +${fmt(amt)}`;
+  $('hogban').className='hogban '+(right?'ok':'no'); $('hogban').hidden=false; clearTimeout(ht); ht=setTimeout(A.hideHog,3500);
+  try{navigator.vibrate&&navigator.vibrate(right?[40,30,40]:[90])}catch(e){}
+  if(right&&cp.score>=g.target){ g.winner=c.who; g.winBy='hog'; g.turn=[]; }
+}
 function turnTotal(){ return S.game.turn.reduce((s,r)=>s+r[1],0); }
 function next(){ const g=S.game; g.turn=[]; const n=g.players.length; for(let k=1;k<=n;k++){ const i=(g.cur+k)%n; if(!g.players[i].out){g.cur=i;break;} } render(); }
 
@@ -317,6 +382,11 @@ function vSetup(){
     <div class="seg"><button class="${on(5000)}" onclick="A.target(5000)">5,000</button><button class="${on(10000)}" onclick="A.target(10000)">10,000</button><button class="${S.custom?'on':''}" onclick="A.target('custom')">Custom</button></div>
     ${S.custom?`<input class="pin" id="customIn" type="number" inputmode="numeric" min="1" placeholder="e.g. 100" value="${esc(S.customVal)}" aria-label="Custom target score" style="flex:none">`:''}
   </section>
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="font-size:17px;font-weight:600">Scoring</h2>
+    <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="${(S.rules||'house')==='house'?'on':''}" onclick="A.rules('house')">House rules</button><button class="${S.rules==='official'?'on':''}" onclick="A.rules('official')">Official</button></div>
+    <p class="muted" style="margin:0;font-size:13px;line-height:1.45">${(S.rules||'house')==='house'?'Razorback 3, bigger rare doubles, back-to-back doubles bonus (×2, or ×3 for the same double), Hog Calls from 200 points, and a Piggyback wins.':'The scoring printed in the box. Hog Calls from 20 points. A Piggyback knocks you out.'} <button class="link" style="font-size:13px;min-height:0;padding:0" onclick="A.go('scoring')">See points</button></p>
+  </section>
   <div class="spacer"></div>
   <button class="btn" style="width:100%" onclick="A.start()">Start game</button>
   <div style="display:flex;justify-content:center;gap:16px"><button class="link" onclick="A.go('rules')">How to play</button><button class="link" onclick="A.go('scoring')">Scoring options</button></div>`;
@@ -335,15 +405,16 @@ function vGame(){
     return `<div class="prow2 ${i===g.cur?'cur':''} ${q.out?'out':''}">${rk}
     <span class="nm"><span class="nmrow"><span class="nmtxt">${esc(q.name)}${i===g.cur?' · rolling':''}${q.out?' · out':''}</span>${isL?`<svg class="halo" width="26" height="26" viewBox="0 -6 64 70" role="img" aria-label="Leader"><use href="#angel"/></svg>`:''}</span>${isL?`<small class="leadby">Leading by ${fmt(lead)}</small>`:(!q.out&&top>0?(live===top?`<small class="behind">Tied for the lead</small>`:`<small class="behind">${fmt(top-live)} behind</small>`):'')}</span>
     <span class="bar"><span style="width:${pct}%;background:${i===g.cur?c[0]:c[1]}"></span></span>
-    <span class="sc">${fmt(live)}${i===g.cur&&t?`<small class="was">was ${fmt(q.score)}</small>`:''}</span></div>`}).join('');
+    <span class="sc">${fmt(live)}${g.fx&&g.fx[i]?`<small class="fx ${g.fx[i]>0?'up':'dn'}">${g.fx[i]>0?'+':'−'}${fmt(Math.abs(g.fx[i]))} Hog Call</small>`:(i===g.cur&&t?`<small class="was">was ${fmt(q.score)}</small>`:'')}</span></div>`}).join('');
   const chips=g.turn.length?g.turn.map(r=>`<span class="chip">${esc(r[0])} ${r[1]}</span>`).join(''):`<span class="chip muted" style="background:none">Roll the pigs, then tap how they landed</span>`;
-  const sb=SINGLES.map(([n,v])=>`<button class="rb" onclick="A.roll('${n==='Lean. Jowler'?'Leaning Jowler':n}',${v})">${n}<b>${v}</b></button>`).join('');
-  const db=DOUBLES.map(([n,v])=>`<button class="rb dbl" onclick="A.roll('${n.replace('Dbl ','Double ').replace('Razor','Razorback')}',${v})">${n}<b>${v}</b></button>`).join('');
+  const r=R();
+  const sb=`<button class="rb" onclick="A.roll('Sider',1)">Sider<b>1</b></button>`+KEYS.map(k=>`<button class="rb" onclick="A.single('${k}')">${SHORT[k]}<b>${r.one[k]}</b></button>`).join('');
+  const db=KEYS.map(k=>{const m=nextMult(k);return `<button class="rb dbl" onclick="A.dbl('${k}')">${m>1?`<i class="mx">×${m}</i>`:''}${DSHORT[k]}<b>${fmt(r.dbl[k]*m)}</b></button>`}).join('');
   return `<div class="topbar"><button class="link" onclick="A.newGame()">‹ New game</button>
-    <span class="muted" style="font-size:13px">First to <strong style="color:var(--ink)">${fmt(g.target)}</strong></span>
+    <span class="muted" style="font-size:13px;text-align:center;line-height:1.2">First to <strong style="color:var(--ink)">${fmt(g.target)}</strong><br><span style="font-size:11px">${r.name}</span></span>
     <button class="link" onclick="A.go('rules')">Rules</button></div>
   <section class="board" aria-label="Scoreboard">${board}</section>
-  <section class="card turn" aria-live="polite"><div class="turnl"><span class="muted" style="font-size:13px">${esc(p.name)}'s turn</span><div class="chips">${chips}</div></div>
+  <section class="card turn" aria-live="polite"><div class="turnl"><span class="muted" style="font-size:13px">${esc(p.name)}'s turn</span>${g.call?`<div class="hogon"><b>Sooee!</b> ${esc(g.players[g.call.who].name)} called ${callName(g.call.a,g.call.b)} <button class="link" onclick="A.hogCancel()">Cancel</button></div>`:''}<div class="chips">${chips}</div>${!g.call&&hogEligible().length?`<button class="sooee" onclick="A.hogOpen()">Sooee! Hog Call</button>`:''}</div>
     <span class="big">+${fmt(t)}</span></section>
   <section class="rolls" style="display:flex;flex-direction:column;gap:7px">
     <div class="sechead"><h2>How did they land?</h2><button class="link" style="font-size:13px;min-height:32px;padding:4px" onclick="A.go('scoring')">What's what?</button></div>
@@ -359,7 +430,7 @@ function vGame(){
           <ellipse cx="100" cy="92" rx="56" ry="28" fill="#E87C9A"/>
           <text x="100" y="100" text-anchor="middle" font-family="Fredoka,ui-rounded,system-ui,sans-serif" font-weight="700" font-size="25" fill="#7E1A38">PIG OUT</text>
         </svg></button>
-      <button class="rb bad" onclick="A.piggy()">Piggyback<small>out of game</small></button></div>
+      <button class="rb bad ${r.piggyWin?'win':''}" onclick="A.piggy()">Piggyback<small>${r.piggyWin?'instant win!':'out of game'}</small></button></div>
   </section>
   <div class="spacer"></div>
   <div class="actions"><button class="btn ghost" onclick="A.undo()" ${S.hist.length?'':'disabled'}>Undo</button>
@@ -370,7 +441,7 @@ function vWin(){
   const order=g.players.map((q,i)=>({...q,i})).sort((a,b)=>(b.i===g.winner)-(a.i===g.winner)||b.score-a.score);
   const rows=order.map(q=>`<div class="prow2 ${q.i===g.winner?'cur':''} ${q.out?'out':''}"><span class="dot" style="background:${COLORS[q.c][0]}"></span><span class="nm">${esc(q.name)}${q.out?' · out':''}</span><span class="sc">${fmt(q.score)}</span></div>`).join('');
   return `<div class="win"><svg width="96" height="96" viewBox="0 0 64 64" aria-hidden="true"><use href="#face"/></svg>
-    <h1>${esc(w.name)} wins!</h1><p class="muted" style="margin:0">Hog heaven with ${fmt(w.score)} points</p></div>
+    <h1>${esc(w.name)} wins!</h1><p class="muted" style="margin:0">${g.winBy==='piggy'?'Piggyback! An instant win':g.winBy==='hog'?`Won it on a Hog Call with ${fmt(w.score)} points`:`Hog heaven with ${fmt(w.score)} points`}</p></div>
   <section class="board">${rows}</section>
   <div class="spacer"></div>
   <button class="btn" onclick="A.rematch()">Rematch</button>
@@ -387,38 +458,53 @@ function vRules(){
   </section>
   <section class="card" style="display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5">
     <h2 style="font-size:17px;font-weight:600">The basics of scoring</h2>
-    <p style="margin:0">Single positions count when the other pig is lying on its side. Two different scoring positions are a <strong>mixed combo</strong>: add them. Two of the same are a <strong>double</strong>, worth 4× the single.</p>
+    <p style="margin:0">Single positions count when the other pig is lying on its side. Two different scoring positions are a <strong>mixed combo</strong>: add them. Two of the same are a <strong>double</strong>, worth more than both added together.</p>
+    ${R().streak?`<p class="note" style="background:#FFF1D6"><strong>House rule, back-to-back doubles:</strong> roll two doubles in a row in the same turn and the second scores <strong>×2</strong>. Roll the <em>same</em> double twice in a row and the second scores <strong>×3</strong>. A third double in a row is also ×3. Any other roll, banking, or a Pig Out ends the streak.</p>`:''}
     <button class="btn" style="margin-top:6px" onclick="A.go('scoring')">See all scoring options</button>
   </section>
   <section class="card" style="display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5;border:1.5px solid var(--badline)">
     <h2 style="font-size:17px;font-weight:600;color:var(--bad)">Bad rolls</h2>
     <p style="margin:0"><strong>Pig Out</strong>: one dot up, one dot down. Lose this turn's points and pass.</p>
     <p style="margin:0"><strong>Oinker</strong>: the pigs land touching. Your whole score goes back to 0.</p>
-    <p style="margin:0"><strong>Piggyback</strong>: one pig lands on top of the other. You're out of the game.</p>
+    <p style="margin:0"><strong>Piggyback</strong>: one pig lands on top of the other. ${R().piggyWin?'<strong>House rule: you win the game on the spot!</strong>':"You're out of the game."}</p>
   </section>
-  <details class="card" style="font-size:14px;line-height:1.5"><summary>Optional: Hog Call</summary>
-    <p style="margin:8px 0 0">Just before a roll, any other player with at least 20 points can shout "Sooee!" and predict exactly how both pigs will land. If they're right, the caller gains double the roll's points and the roller loses that much. If they're wrong, the caller loses double and the roller gains it. Pig Out, Oinker and Piggyback can't be called. Keep track of Hog Calls on paper; the app scores the basic game.</p></details>
+  <section class="card" style="display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5;border:2px solid var(--pink2)">
+    <h2 style="font-size:19px;font-weight:700;color:var(--brand)">Hog Call: "Sooee!"</h2>
+    <p style="margin:0">A side bet on someone else's roll.</p>
+    <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
+    <li><strong>Who:</strong> any player who isn't rolling and has at least <strong>${fmt(R().hogMin)} points</strong>.</li>
+    <li><strong>When:</strong> just before a roll. First to shout "Sooee!" gets the call. Tap <strong>Sooee! Hog Call</strong> on the turn card.</li>
+    <li><strong>The call:</strong> pick exactly how both pigs will land. Pig Out, Oinker and Piggyback can't be called.</li></ol>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+    <div style="background:#EAF3DE;border-radius:12px;padding:10px;font-size:13px;color:#27500A"><strong>Right</strong><br>Caller gains 2× the roll. Roller loses 2× (not below 0).</div>
+    <div style="background:#FCEBEB;border-radius:12px;padding:10px;font-size:13px;color:#791F1F"><strong>Wrong</strong><br>Caller loses 2× the roll. Roller gains 2×.</div></div>
+    <p class="note" style="background:var(--soft)"><strong>Example:</strong> Anthony calls Double Snouter and Sam rolls it (${fmt(R().dbl.snouter)}). Anthony +${fmt(R().dbl.snouter*2)}, Sam −${fmt(R().dbl.snouter*2)}. Sam still keeps the ${fmt(R().dbl.snouter)} for the roll.</p>
+    <p class="muted" style="margin:0;font-size:13px">The roller's own points for the roll count as normal. A Pig Out, Oinker or Piggyback cancels the call. Hog Call points go straight onto the banked scores. ${R().hogMin>20?'The official game lets you call at 20 points; house rules use 200 because you play to thousands.':''}</p>
+  </section>
   <div class="spacer"></div>`;
 }
 function vScoring(){
   const c=(a,b,t,p,cap,alt)=>`<div class="scard ${alt?'alt':''}">${pair(a,b)}<span class="t">${t}</span><span class="p">${p}</span><span class="cap">${cap}</span></div>`;
   const bad=(art,t,cap)=>`<div class="badrow"><div style="display:flex;flex-shrink:0;width:112px;justify-content:center">${art}</div><div style="display:flex;flex-direction:column;gap:2px"><span class="t">${t}</span><span class="cap">${cap}</span></div></div>`;
+  const r=R(),o=r.one,d=r.dbl;
   return `<div class="topbar"><button class="link" onclick="A.back()">‹ Back</button><h1 style="font-size:22px">Scoring options</h1><span style="width:60px"></span></div>
+  <p class="note" style="margin:0">Showing <strong>${r.name}</strong>${S.game&&S.view!=='setup'?' for this game':''}.</p>
   <section style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:16px;font-weight:600">One pig on its side, the other…</h2>
   <div class="sgrid">
     ${c('side','side','Sider','1','Both on the same side')}
-    ${c('side','trot','Trotter','5','Standing on all four feet')}
-    ${c('side','razor','Razorback','5','On its back, feet up')}
-    ${c('side','snout','Snouter','10','On its snout and front feet')}
-    ${c('side','jowl','Leaning Jowler','15','On snout, ear and one foot')}
-    ${c('trot','snout','Mixed combo','Add both','Trotter + Snouter = 15',1)}
+    ${c('side','trot','Trotter',o.trotter,'Standing on all four feet')}
+    ${c('side','razor','Razorback',o.razorback,'On its back, feet up')}
+    ${c('side','snout','Snouter',o.snouter,'On its snout and front feet')}
+    ${c('side','jowl','Leaning Jowler',o.jowler,'On snout, ear and one foot')}
+    ${c('trot','snout','Mixed combo','Add both',`Trotter + Snouter = ${o.trotter+o.snouter}`,1)}
   </div></section>
   <section style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:16px;font-weight:600">Doubles: both pigs the same</h2>
-  <div class="dbls"><div>${svg('trot',64,56)}Trotter<b>20</b></div><div>${svg('razor',64,56)}Razorback<b>20</b></div><div>${svg('snout',64,56)}Snouter<b>40</b></div><div>${svg('jowl',64,56)}Jowler<b>60</b></div></div></section>
+  <div class="dbls"><div>${svg('trot',64,56)}Trotter<b>${d.trotter}</b></div><div>${svg('razor',64,56)}Razorback<b>${d.razorback}</b></div><div>${svg('snout',64,56)}Snouter<b>${d.snouter}</b></div><div>${svg('jowl',64,56)}Jowler<b>${d.jowler}</b></div></div>
+  ${r.streak?`<div class="badrow" style="border-color:#E0A23A;background:#FFF1D6"><div style="font:700 26px var(--head);color:#8A5A00;width:64px;text-align:center;flex-shrink:0">×2<br>×3</div><div style="display:flex;flex-direction:column;gap:2px"><span class="t" style="color:#8A5A00">Back-to-back doubles</span><span class="cap">Two doubles in a row in one turn: the second scores ×2. The same double twice in a row: ×3. Two Double Snouters = ${d.snouter} + ${d.snouter*3}.</span></div></div>`:''}</section>
   <section style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:16px;font-weight:600;color:var(--bad)">Bad rolls</h2>
     ${bad(svg('side',56,49)+svg('sidebase',56,49),'Pig Out: lose turn',"One dot up, one dot down. This turn's points are gone.")}
     ${bad(`<svg width="112" height="50" viewBox="-20 -34 250 112" aria-hidden="true"><use href="#trot"/><use href="#side" transform="translate(97,0)"/><path d="M92 6 l-6 -12 M101 2 l0 -14 M110 6 l6 -12" stroke="#9E2B2B" stroke-width="4" stroke-linecap="round"/></svg>`,'Oinker: back to 0','The pigs land touching. Your whole game score is wiped.')}
-    ${bad(`<svg width="64" height="56" viewBox="-20 -60 160 140" aria-hidden="true"><use href="#side"/><use href="#pig" transform="translate(8,-40)"/></svg>`,"Piggyback: you're out",'One pig lands on top of the other. Out of the game.')}
+    ${bad(`<svg width="64" height="56" viewBox="-20 -60 160 140" aria-hidden="true"><use href="#side"/><use href="#pig" transform="translate(8,-40)"/></svg>`,r.piggyWin?'Piggyback: you win!':"Piggyback: you're out",r.piggyWin?'One pig lands on top of the other. House rule: instant win.':'One pig lands on top of the other. Out of the game.')}
   </section>
   <div class="spacer"></div>`;
 }
@@ -431,15 +517,31 @@ function render(){
 function renderModal(){
   const m=$('modal');
   if(combo){
-    const row=(w)=>`<div class="opts">${Object.entries(POS).map(([k,[n,v]])=>`<button class="${combo[w]===k?'on':''}" onclick="A.comboPick('${w}','${k}')">${n==='Leaning Jowler'?'Jowler':n}<b>${v}</b></button>`).join('')}</div>`;
+    const r=R();
+    const row=(w)=>`<div class="opts">${KEYS.map(k=>`<button class="${combo[w]===k?'on':''}" onclick="A.comboPick('${w}','${k}')">${k==='jowler'?'Jowler':POS[k]}<b>${r.one[k]}</b></button>`).join('')}</div>`;
     let val='';
-    if(combo.a&&combo.b){const va=POS[combo.a][1],vb=POS[combo.b][1]; val=combo.a===combo.b?`Double: ${va*4}`:`${va} + ${vb} = ${va+vb}`;}
+    if(combo.a&&combo.b){const va=r.one[combo.a],vb=r.one[combo.b],m=nextMult(combo.a); val=combo.a===combo.b?`Double: ${fmt(r.dbl[combo.a]*m)}${m>1?' (×'+m+')':''}`:`${va} + ${vb} = ${va+vb}`;}
     m.innerHTML=`<div class="scrim" onclick="if(event.target===this)A.close()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Mixed combo">
       <h2 style="font-size:20px">Mixed combo</h2>
       <span class="muted" style="font-size:13px">First pig</span>${row('a')}
       <span class="muted" style="font-size:13px">Second pig</span>${row('b')}
       <div style="display:flex;gap:8px"><button class="btn ghost" style="width:96px" onclick="A.close()">Cancel</button>
       <button class="btn" style="flex:1" onclick="A.comboAdd()" ${val?'':'disabled'}>${val?'Add '+val:'Pick both pigs'}</button></div></div></div>`;
+  } else if(hog){
+    const g=S.game, r=R(), el=hogEligible(), P=['side',...KEYS], nm={side:'Side',trotter:'Trotter',razorback:'Razor',snouter:'Snouter',jowler:'Jowler'};
+    const callers=g.players.map((q,i)=>{ if(i===g.cur||q.out)return ''; const ok=el.includes(i); return `<button class="${hog.who===i?'on':''}" ${ok?`onclick="A.hogPick('who',${i})"`:'disabled'}>${esc(q.name)}<small>${ok?fmt(q.score)+' pts':'needs '+fmt(r.hogMin)+' pts'}</small></button>`; }).join('');
+    const prow=f=>`<div class="hpos">${P.map(k=>`<button class="${hog[f]===k?'on':''}" onclick="A.hogPick('${f}','${k}')">${nm[k]}</button>`).join('')}</div>`;
+    let prev='';
+    if(hog.a&&hog.b){ if(hog.a==='side'&&hog.b==='side'&&false){} const v=rollValue(hog.a,hog.b); prev=`<div class="hprev"><strong>${hog.who!==null?esc(g.players[hog.who].name)+' calls ':''}${callName(hog.a,hog.b)}</strong> (worth ${fmt(v)})<span class="ok">Right: caller +${fmt(v*2)} · ${esc(g.players[g.cur].name)} −${fmt(v*2)}</span><span class="no">Wrong: caller −2× the roll · ${esc(g.players[g.cur].name)} +2× the roll</span></div>`; }
+    m.innerHTML=`<div class="scrim" onclick="if(event.target===this)A.close()"><div class="sheet" role="dialog" aria-modal="true" aria-label="Hog Call">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:24px;color:var(--brand)">Sooee!</h2><span class="muted" style="font-size:12px">Call it before ${esc(g.players[g.cur].name)} rolls</span></div>
+      <span style="font-size:13px;font-weight:600">Who's calling?</span><div class="hcall">${callers}</div>
+      <span style="font-size:13px;font-weight:600">How will they land?</span>
+      <span class="muted" style="font-size:12px;margin-top:-8px">First pig</span>${prow('a')}
+      <span class="muted" style="font-size:12px;margin-top:-4px">Second pig</span>${prow('b')}
+      ${prev}
+      <div style="display:flex;gap:8px"><button class="btn ghost" style="width:96px" onclick="A.close()">Cancel</button><button class="btn" style="flex:1" onclick="A.hogLock()" ${hog.who!==null&&hog.a&&hog.b?'':'disabled'}>Lock in the call</button></div>
+      <span class="muted" style="font-size:11px;text-align:center">Pig Out, Oinker and Piggyback can't be called</span></div></div>`;
   } else if(modal==='new'){
     m.innerHTML=`<div class="scrim" onclick="if(event.target===this)A.close()"><div class="sheet" role="dialog" aria-modal="true" aria-label="New game">
       <h2 style="font-size:20px">Start a new game?</h2><p class="muted" style="margin:0">This ends the current game. Your player names will stay filled in.</p>
